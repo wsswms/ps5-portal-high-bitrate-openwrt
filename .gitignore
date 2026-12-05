@@ -18,6 +18,11 @@ research/
 !.env.example
 config.windows.json
 auto-config.json
+nfq-validated.json
+nfq-status.json
+manager-status.json
+namespace.json
+restore-state.json
 *-baseline.json
 runtime/
 auto-runtime/

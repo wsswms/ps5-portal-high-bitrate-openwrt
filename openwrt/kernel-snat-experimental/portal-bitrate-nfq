@@ -1,0 +1,13 @@
+#!/bin/sh
+case "${1:-status}" in
+	start|stop|restart|enable|disable)
+		exec /etc/init.d/portal-bitrate-nfq "$1"
+		;;
+	run|status)
+		exec python3 -u /opt/portal-bitrate-kernel-snat/managed_relay.py "${1:-status}"
+		;;
+	*)
+		echo 'Usage: portal-bitrate-nfq {start|stop|restart|status|enable|disable}' >&2
+		exit 2
+		;;
+esac

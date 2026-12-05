@@ -1,5 +1,11 @@
 # PS5 Portal High Bitrate
 
+> Fork experiment: an independently managed kernel-forwarding/SNAT/NFQUEUE
+> alternative was tested on one real OpenWrt-based router with a Portal. It is
+> separate from the original LuCI service and is not a production-ready package.
+> See the [Chinese setup and validation guide](openwrt/kernel-snat-experimental/README.zh-CN.md)
+> and [troubleshooting record](openwrt/kernel-snat-experimental/TROUBLESHOOTING.zh-CN.md).
+
 ## OpenWrt port — experimental preview
 
 This version includes an independently maintained OpenWrt port for x86/x86_64 routers.
