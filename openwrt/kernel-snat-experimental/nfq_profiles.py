@@ -4,6 +4,7 @@ from pathlib import Path
 
 PROFILE_FILE = Path('/etc/portal-bitrate/nfq-profile.json')
 DELTAS = {'65': b'\x04', '100': bytes.fromhex('03501b0005'),
+          '150': bytes.fromhex('0300550004'),
           '200': bytes.fromhex('00501b0005')}
 
 

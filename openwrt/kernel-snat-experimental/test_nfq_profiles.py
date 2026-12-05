@@ -1,4 +1,5 @@
 """The alternate deltas use the existing transport gate and recompute checksums."""
+import base64
 import importlib.util
 from pathlib import Path
 import sys
@@ -21,7 +22,7 @@ class ProfileTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / 'missing.json'
             self.assertEqual(nfq_profiles.load(path)['profile'], '65')
-            for value in ('100', '200'):
+            for value in ('100', '150', '200'):
                 with self.assertRaises(ValueError):
                     nfq_profiles.validate(value, False)
                 self.assertEqual(nfq_profiles.validate(value, True)['profile'], value)
@@ -61,6 +62,16 @@ class ProfileTests(unittest.TestCase):
                 self.assertEqual(nfq_relay.probe.checksum(changed[12:20] + b'\x00\x11' + len(raw_udp).to_bytes(2, 'big') + raw_udp), 0)
                 wrong = bytes(IP(src='192.0.2.99', dst=settings['ps5_ip']) / UDP(sport=50000, dport=9296) / Raw(data))
                 self.assertIsNone(nfq_relay.mutate_ip(wrong, settings))
+
+    def test_150_profile_requests_150000_kbps_in_synthetic_fixture(self):
+        data, plain, stream, pos = fixture.fixture()
+        with patch.object(nfq_relay.probe, 'PATCH_DELTA', nfq_profiles.DELTAS['150']):
+            changed, matched = nfq_relay.probe.mutate(data)
+        self.assertTrue(matched)
+        cipher = base64.b64decode(changed[pos:pos + 800])
+        decoded = bytes(a ^ b for a, b in zip(cipher, stream))
+        self.assertEqual(decoded, plain[:334] + b'15e04' + plain[339:len(decoded)])
+        self.assertEqual(float(decoded[334:339]), 150000)
 
 
 if __name__ == '__main__':

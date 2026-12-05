@@ -81,6 +81,7 @@ return view.extend({
 		this.profile = E('select', { 'class': 'cbi-input-select', 'change': function() { self.profileTouched = true; } }, [
 			E('option', { 'value': '65' }, '65 Mbps（推荐起点）'),
 			E('option', { 'value': '100' }, '100 Mbps（实验）'),
+			E('option', { 'value': '150' }, '150 Mbps（实验）'),
 			E('option', { 'value': '200' }, '200 Mbps（实验）') ]);
 		this.saveProfile = E('button', { 'class': 'cbi-button cbi-button-action', 'type': 'button',
 			'click': function() { self.setProfile(); } }, '保存档位');
@@ -100,7 +101,7 @@ return view.extend({
 					row('已保存档位', this.selected), row('连接验证', this.base),
 					row('已修改启动请求', this.modified), row('开机自启', this.bootState) ]), this.message ]),
 			E('div', { 'class': 'cbi-section' }, [ E('h3', {}, '档位与启动'),
-				E('p', {}, '请先断开串流并停止中继，再选择档位；重新启动及重新连接后生效。100/200 Mbps 为实验档位，需分别在本设备验证。'),
+				E('p', {}, '请先断开串流并停止中继，再选择档位；重新启动及重新连接后生效。100/150/200 Mbps 为实验档位，需分别在本设备验证。'),
 				E('p', {}, [ this.profile, ' ', this.saveProfile ]),
 				E('p', {}, [ this.start, ' ', this.stop ]),
 				E('p', {}, [ this.boot, '　', '开机自启单独保存；重启后需重新检查连接。' ]) ])
