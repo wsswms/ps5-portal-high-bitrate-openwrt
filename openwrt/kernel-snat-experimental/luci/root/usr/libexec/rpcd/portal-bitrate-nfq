@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /usr/bin/python3 /opt/portal-bitrate-kernel-snat/portal_nfq_luci.py "$@"

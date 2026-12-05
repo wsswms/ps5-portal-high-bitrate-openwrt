@@ -23,6 +23,12 @@ def event(data, output):
 
 
 class ReceiptEvidenceTests(unittest.TestCase):
+    def test_managed_multirate_worker_cannot_generate_65_receipt(self):
+        with patch.object(Path, 'read_bytes', return_value=b'python3\0/opt/relay/nfq_profile_worker.py\0' + b'100\0'):
+            self.assertFalse(validation.direct_65_worker(123))
+        with patch.object(Path, 'read_bytes', return_value=b'python3\0/opt/relay/nfq_relay.py\0' + b'65\0'):
+            self.assertTrue(validation.direct_65_worker(123))
+
     def capture(self, payloads, destination='192.0.2.250'):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

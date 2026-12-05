@@ -18,6 +18,7 @@ import time
 from dataclasses import asdict
 
 import nfq_relay as nfq
+import nfq_profiles
 import portal_openwrt as transport
 
 ROOT = Path(__file__).resolve().parent
@@ -96,8 +97,9 @@ def run():
         if transport.HANDLE.exists() or transport.ENGINE_LOCK.exists():
             raise RuntimeError('A relay or recovery is already present; do not overlap')
         transport.atomic(RUNTIME / 'nfq-validated.json', receipt)
+        profile = nfq_profiles.load()['profile']
         state = {'state': 'starting', 'pid': os.getpid(),
-                 'identity': nfq.process_identity(os.getpid()), 'profile': '65',
+                 'identity': nfq.process_identity(os.getpid()), 'profile': profile,
                  'started': time.time(), 'error': None}
         stopping = False
         base = worker = None
@@ -143,7 +145,7 @@ def run():
             if not await_ready(transport_ready, [base]):
                 return 0
             worker = subprocess.Popen(['ip', 'netns', 'exec', transport.NS, sys.executable,
-                                       '-u', str(ROOT / 'nfq_relay.py'), '65'], start_new_session=True)
+                                       '-u', str(ROOT / 'nfq_profile_worker.py'), profile], start_new_session=True)
             state['queue_pid'] = worker.pid
 
             def queue_ready():
@@ -151,12 +153,12 @@ def run():
                 if not path.exists():
                     return False
                 q = transport.read_json(path)
-                return q.get('pid') == worker.pid and q.get('mode') == '65' and q.get('state') == 'running'
+                return q.get('pid') == worker.pid and q.get('mode') == profile and q.get('state') == 'running'
 
             if not await_ready(queue_ready, [base, worker]):
                 return 0
             report('running')
-            print('65 Mbps READY: connect Portal; no automatic session timeout.', flush=True)
+            print(profile + ' Mbps READY: connect Portal; no automatic session timeout.', flush=True)
             while not stopping:
                 if base.poll() is not None or worker.poll() is not None:
                     raise RuntimeError('Relay component exited; restoring the direct path')

@@ -1,0 +1,7 @@
+{
+  "luci-app-portal-bitrate-nfq": {
+    "description": "Operate the experimental PS Portal kernel relay",
+    "read": {"ubus": {"portal-bitrate-nfq": ["status"]}},
+    "write": {"ubus": {"portal-bitrate-nfq": ["profile", "autostart", "start", "stop"]}}
+  }
+}

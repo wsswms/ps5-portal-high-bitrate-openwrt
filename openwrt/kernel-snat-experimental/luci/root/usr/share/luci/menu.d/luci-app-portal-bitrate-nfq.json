@@ -1,0 +1,8 @@
+{
+  "admin/services/portal-bitrate-nfq": {
+    "title": "PS Portal 内核中继",
+    "order": 66,
+    "action": {"type": "view", "path": "portal-bitrate/nfq"},
+    "depends": {"acl": ["luci-app-portal-bitrate-nfq"], "uci": {"portal_bitrate": true}}
+  }
+}

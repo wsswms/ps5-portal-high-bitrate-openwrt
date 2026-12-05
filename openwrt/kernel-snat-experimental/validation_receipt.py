@@ -65,8 +65,18 @@ def target_events(path, settings):
     return targets
 
 
+def direct_65_worker(pid):
+    # The managed multi-profile worker deliberately reuses the original
+    # NFQUEUE "65" transport gate.  It may be running another mutation delta,
+    # so only a directly launched 65 worker can create the 65 receipt.
+    cmdline = Path('/proc', str(pid), 'cmdline').read_bytes().split(b'\0')
+    return any(Path(os.fsdecode(arg)).name == 'nfq_relay.py' for arg in cmdline if arg)
+
+
 def active(path):
     status = healthy('65')
+    if not direct_65_worker(status['pid']):
+        raise RuntimeError('65 Mbps validation requires a directly launched nfq_relay.py worker')
     if status.get('counts', {}).get('modified', 0) < 1:
         raise RuntimeError('No startup was modified during this queue session')
     receipt = manager.transport.read_json(manager.RUNTIME / 'nfq-validated.json')
